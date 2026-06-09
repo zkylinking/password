@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机密码生成器 - 安全快速</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* 5个密码框样式 */
+        .password-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .password-item {
+            position: relative;
+        }
+
+        .password-output {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fafafa;
+            word-break: break-all;
+            padding-right: 100px;
+        }
+
+        /* 复制按钮放大 */
+        .copy-btn {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            padding: 8px 14px;
+            font-size: 15px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* 密码长度行：同行不折行 */
+        .length-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            flex-wrap: nowrap;
+        }
+
+        /* 密码长度输入框加大 */
+        #length {
+            width: 90px;
+            padding: 8px 6px;
+            font-size: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* 快捷按钮：适度放大，同行显示 */
+        .length-buttons {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .length-btn {
+            padding: 6px 12px;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .length-btn.active {
+            background: #1a73e8;
+            color: white;
+            border-color: #1a73e8;
+        }
+
+        .option {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .generate-btn {
+            flex: 1;
+            padding: 14px;
+            background: #1a73e8;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .generate-btn:hover {
+            background: #0d66d0;
+        }
+
+        .strength {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Toast 提示样式 */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 40px;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔐 随机密码生成器</h2>
+
+    <!-- 5个密码框 -->
+    <div class="password-list">
+        <div class="password-item">
+            <div class="password-output"></div>
+            <button class="copy-btn">复制</button>
+        </div>
+        <div class="password-item">
+            <div class="password-output"></div>
+            <button class="copy-btn">复制</button>
+        </div>
+        <div class="password-item">
+            <div class="password-output"></div>
+            <button class="copy-btn">复制</button>
+        </div>
+        <div class="password-item">
+            <div class="password-output"></div>
+            <button class="copy-btn">复制</button>
+        </div>
+        <div class="password-item">
+            <div class="password-output"></div>
+            <button class="copy-btn">复制</button>
+        </div>
+    </div>
+
+    <!-- 密码长度 + 快捷按钮 同行展示 -->
+    <div class="length-row">
+        <span>密码长度：</span>
+        <input type="number" id="length" value="16" min="4" max="32">
+        <div class="length-buttons">
+            <button class="length-btn" data-len="8">8</button>
+            <button class="length-btn active" data-len="16">16</button>
+            <button class="length-btn" data-len="20">20</button>
+        </div>
+    </div>
+
+    <div class="option">
+        <input type="checkbox" id="uppercase" checked>
+        <label>大写字母 A-Z</label>
+    </div>
+    <div class="option">
+        <input type="checkbox" id="lowercase" checked>
+        <label>小写字母 a-z</label>
+    </div>
+    <div class="option">
+        <input type="checkbox" id="numbers" checked>
+        <label>数字 0-9</label>
+    </div>
+    <div class="option">
+        <input type="checkbox" id="symbols" checked>
+        <label>特殊符号 !@#$%^&*</label>
+    </div>
+
+    <div class="strength" id="strength"></div>
+
+    <!-- 重新生成按钮 -->
+    <div class="btn-group">
+        <button class="generate-btn" id="generateBtn">重新生成</button>
+    </div>
+</div>
+
+<!-- Toast 提示容器 -->
+<div class="toast" id="toast">复制成功</div>
+
+<script>
+    // 初始化
+    const passwordBoxes = document.querySelectorAll('.password-output');
+    const copyBtns = document.querySelectorAll('.copy-btn');
+    const lengthBtns = document.querySelectorAll('.length-btn');
+    const lengthInput = document.getElementById('length');
+    const toast = document.getElementById('toast');
+
+    // 展示Toast提示
+    function showToast(text) {
+        toast.innerText = text;
+        toast.style.display = 'block';
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => {
+            toast.style.display = 'none';
+        }, 1800);
+    }
+
+    // 长度快捷按钮
+    lengthBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            lengthBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            lengthInput.value = btn.dataset.len;
+            generateAll();
+        });
+    });
+
+    // 降级复制方案（兼容旧浏览器）
+    function fallbackCopy(text) {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            showToast('复制成功');
+        } catch (err) {
+            showToast('复制失败');
+        }
+        document.body.removeChild(textArea);
+    }
+
+    // 复制按钮
+    copyBtns.forEach((btn, index) => {
+        btn.addEventListener('click', () => {
+            const text = passwordBoxes[index].innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                .then(() => showToast('复制成功'))
+                .catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        });
+    });
+
+    // 生成单个密码
+    function generateOne() {
+        const length = parseInt(lengthInput.value);
+        const upper = document.getElementById('uppercase').checked;
+        const lower = document.getElementById('lowercase').checked;
+        const num = document.getElementById('numbers').checked;
+        const sym = document.getElementById('symbols').checked;
+
+        let chars = '';
+        if (upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        if (lower) chars += 'abcdefghijklmnopqrstuvwxyz';
+        if (num) chars += '0123456789';
+        if (sym) chars += '!@#$%^&*()_+-=[]{}|;:,.?~';
+
+        let pwd = '';
+        for (let i = 0; i < length; i++) {
+            pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return pwd;
+    }
+
+    // 生成全部5个
+    function generateAll() {
+        passwordBoxes.forEach(box => {
+            box.innerText = generateOne();
+        });
+        showStrength();
+    }
+
+    // 密码强度
+    function showStrength() {
+        const len = parseInt(lengthInput.value);
+        let level = '弱';
+        if (len >= 12 && len < 16) level = '中';
+        if (len >= 16) level = '强';
+        document.getElementById('strength').innerText = '密码强度：' + level;
+    }
+
+    // 按钮触发
+    document.getElementById('generateBtn').addEventListener('click', generateAll);
+
+    // 首次加载
+    generateAll();
+</script>
+</body>
+</html>
